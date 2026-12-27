@@ -29,13 +29,20 @@ export async function onRequest(context) {
 
   const books = (data.results || []).map((page) => {
     const p = page.properties;
+
+    const fileProp = p["책등 이미지"]?.files?.[0];
+    const spineUrl =
+      fileProp?.type === "file"
+        ? fileProp.file?.url
+        : fileProp?.external?.url || "";
+
     return {
       id: page.id,
       title: p["책 제목"]?.title?.[0]?.plain_text || "제목 없음",
       member: p["읽은 사람"]?.select?.name || p["읽은 사람"]?.people?.[0]?.name || "",
       quarter: p["분기"]?.formula?.string || "",
-      spineUrl: p["책등 이미지 URL"]?.url || "",
-      color: p["책등 색상"]?.rich_text?.[0]?.plain_text || p["책등 색상"]?.select?.name || "#334155",
+      spineUrl,
+      color: "#334155",
       pages: p["페이지 수"]?.number || 250,
     };
   }).filter((b) => (!member ? true : b.member === member));
@@ -43,7 +50,7 @@ export async function onRequest(context) {
   return new Response(JSON.stringify({ books }), {
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "public, max-age=300", // 5분 캐시
+      "Cache-Control": "public, max-age=60",
     },
   });
 }
