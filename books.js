@@ -6,7 +6,8 @@ export async function onRequest(context) {
 
   const filters = [{ property: "상태", select: { equals: "완독" } }];
   if (quarter) {
-    filters.push({ property: "분기", formula: { string: { equals: quarter } } });
+    // formula -> select로 변경
+    filters.push({ property: "분기", select: { equals: quarter } });
   }
 
   const res = await fetch(
@@ -40,7 +41,8 @@ export async function onRequest(context) {
       id: page.id,
       title: p["책 제목"]?.title?.[0]?.plain_text || "제목 없음",
       member: p["읽은 사람"]?.select?.name || p["읽은 사람"]?.people?.[0]?.name || "",
-      quarter: p["분기"]?.formula?.string || "",
+      // formula.string -> select.name으로 변경
+      quarter: p["분기"]?.select?.name || "",
       spineUrl,
       color: "#334155",
       pages: p["페이지 수"]?.number || 250,
